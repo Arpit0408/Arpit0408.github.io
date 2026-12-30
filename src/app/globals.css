@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/* Bento theme: dark by default (matches the reference), with a light counterpart. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-pill: var(--pill);
+  --color-border: var(--border);
+  --color-outline: var(--outline);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --radius-bento: 20px;
+}
+
+@layer base {
+  :root {
+    --background: #f2f2f2;
+    --foreground: #0a0a0a;
+    --card: #ffffff;
+    --muted-foreground: #5c5c5c;
+    --subtle: #8a8a8a;
+    --pill: #ececec;
+    --border: #e4e4e4;
+    --outline: #c4c4c4;
+    --primary: #0a0a0a;
+    --primary-foreground: #ffffff;
+  }
+
+  .dark {
+    --background: #080808;
+    --foreground: #ffffff;
+    --card: #141414;
+    --muted-foreground: #bababa;
+    --subtle: #707070;
+    --pill: #242424;
+    --border: #1f1f1f;
+    --outline: #414141;
+    --primary: #ffffff;
+    --primary-foreground: #000000;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    /* --font-jakarta is set on <body> by next/font, so reference it here rather than via @theme. */
+    font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bento-reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fade-up 0.6s ease-out forwards;
+      animation-delay: calc(var(--i, 0) * 60ms);
+    }
+  }
+}
+
+@keyframes fade-up {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Footer: faded banner + giant clipped name (SiteFooter). */
+.footer-banner {
+  opacity: 0;
+  transform: translateY(12%);
+  transition: opacity 1.6s cubic-bezier(0.16, 1, 0.3, 1), transform 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+  /* fade the top and sides so the banner melts into the page */
+  mask-image:
+    linear-gradient(to bottom, transparent 18%, rgb(0 0 0 / 0.55) 55%, #000 90%),
+    linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.footer-name {
+  color: color-mix(in srgb, var(--foreground) 60%, transparent);
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(60%);
+  transition:
+    opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s,
+    transform 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s,
+    filter 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+}
+
+.site-footer[data-visible="true"] .footer-banner {
+  opacity: 0.65;
+  transform: none;
+}
+
+.site-footer[data-visible="true"] .footer-name {
+  opacity: 1;
+  filter: none;
+  transform: translateY(24%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-banner,
+  .footer-name {
+    transition: none;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* react-tweet follows the site theme (not the OS setting): map its variables onto our tokens.
+   `.tweet-strip` adds specificity over the library's own light/dark rules. */
+.tweet-strip .react-tweet-theme {
+  --tweet-container-margin: 0;
+  --tweet-font-family: inherit;
+  --tweet-bg-color: var(--card);
+  --tweet-bg-color-hover: var(--card); /* no hover tint: cards stay still */
+  --tweet-quoted-bg-color-hover: var(--pill);
+  --tweet-border: 1px solid var(--border);
+  --tweet-font-color: var(--foreground);
+  --tweet-font-color-secondary: var(--muted-foreground);
+  --tweet-body-font-size: 0.9375rem;
+  --tweet-body-line-height: 1.4rem;
+  --tweet-skeleton-gradient: linear-gradient(270deg, var(--card), var(--pill), var(--pill), var(--card));
+  border-radius: var(--radius-bento);
+}
+
+/* Fixed-height tweet cards (BentoTweet): clamp the text, fix the media box, pin the footer. */
+.bento-tweet {
+  height: 100%;
+}
+
+.bento-tweet > article {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Parts keep their natural size; only the gap above the footer flexes. */
+.bento-tweet > article > * {
+  flex-shrink: 0;
+}
+
+.bento-tweet-body > p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  height: 4.2rem; /* 3 lines x --tweet-body-line-height, so media lines up across cards */
+  overflow: hidden;
+}
+
+/* Text-only tweets get the media's space for more lines instead. */
+.bento-tweet > article:not(:has(.bento-tweet-media)) .bento-tweet-body > p {
+  -webkit-line-clamp: 10;
+  height: auto;
+}
+
+.bento-tweet-media > div {
+  height: 160px;
+}
+
+/* react-tweet sizes media with an inline aspect-ratio padding; the fixed box above replaces it. */
+.bento-tweet-media [style*="padding-bottom"] {
+  padding-bottom: 0 !important;
+}
+
+.bento-tweet-footer {
+  margin-top: auto;
+}
+/* No "Follow" link in the tweet card headers. */
+.bento-tweet [class*="__follow"] {
+  display: none;
+}
